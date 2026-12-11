@@ -9,7 +9,10 @@ import axios from "axios";
 import { toast } from "sonner";
 import { setPosts, setSelectedPost } from "@/redux/postSlice";
 
+const API_URL = import.meta.env.VITE_BACKEND_URL;
+
 const CommentDialog = ({ open, setOpen }) => {
+  
   const [text, setText] = useState("");
   const { posts, selectedPost } = useSelector((store) => store.post);
   const [comment, setComment] = useState([]);
@@ -38,7 +41,7 @@ const CommentDialog = ({ open, setOpen }) => {
   const commentHandler = async () => {
     try {
       const res = await axios.post(
-        `http://localhost:8000/api/v1/post/${selectedPost?._id}/comment`,
+        `${API_URL}/post/${selectedPost?._id}/comment`,
         { text },
         {
           headers: { "Content-Type": "application/json" },

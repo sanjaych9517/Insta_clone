@@ -7,6 +7,8 @@ import { Button } from "./ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 
+const API_URL = import.meta.env.VITE_BACKEND_URL;
+
 const Signup = () => {
   const [input, setInput] = useState({
     username: "",
@@ -25,8 +27,9 @@ const Signup = () => {
     e.preventDefault();
     try {
       setLoading(true);
+      
       const res = await axios.post(
-        "http://localhost:8000/api/v1/user/register",
+        `${API_URL}/user/register`,
         {
           username: input.username.trim(),
           email: input.email.trim(),

@@ -17,7 +17,10 @@ import { useNavigate } from "react-router-dom";
 import { setAuthUser } from "@/redux/authSlice";
 import { toast } from "sonner";
 
+const API_URL = import.meta.env.VITE_BACKEND_URL;
+
 const EditProfile = () => {
+  
   const imageRef = useRef(null);
   const { user } = useSelector((store) => store.auth);
   const [loading, setLoading] = useState(false);
@@ -65,14 +68,11 @@ const EditProfile = () => {
 
     try {
       setLoading(true);
-      const res = await axios.post(
-        "http://localhost:8000/api/v1/user/profile/edit",
-        formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-          withCredentials: true,
-        },
-      );
+
+      const res = await axios.post(`${API_URL}/user/profile/edit`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+        withCredentials: true,
+      });
 
       if (res.data?.success) {
         const updatedUser = res.data.user ?? {};
@@ -183,7 +183,7 @@ const EditProfile = () => {
             >
               Submit
             </Button>
-          )} 
+          )}
         </div>
       </section>
     </div>

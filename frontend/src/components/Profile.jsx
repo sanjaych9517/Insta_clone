@@ -21,9 +21,10 @@ import { toast } from "sonner";
 import { setAuthUser, setUserProfile } from "@/redux/authSlice";
 import { setPosts, setSelectedPost } from "@/redux/postSlice";
 
-const API_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
 
+const API_URL = import.meta.env.VITE_BACKEND_URL;
 const Profile = () => {
+
   const params = useParams();
   const userId = params.id;
   useGetUserProfile(userId);
@@ -61,7 +62,7 @@ const Profile = () => {
   // Logout Handler
   const logoutHandler = async () => {
     try {
-      const res = await axios.get(`${API_URL}/api/v1/user/logout`, {
+      const res = await axios.get(`${API_URL}/user/logout`, {
         withCredentials: true,
       });
       if (res.data.success) {
@@ -81,7 +82,7 @@ const Profile = () => {
     if (!userProfile?._id) return;
     try {
       const res = await axios.post(
-        `${API_URL}/api/v1/user/followorunfollow/${userProfile._id}`,
+        `${API_URL}/user/followorunfollow/${userProfile._id}`,
         {},
         { withCredentials: true },
       );

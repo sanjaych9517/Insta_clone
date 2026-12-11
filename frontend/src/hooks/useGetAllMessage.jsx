@@ -3,6 +3,8 @@ import axios from "axios";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
+const API_URL = import.meta.env.VITE_BACKEND_URL;
+
 const useGetAllMessage = () => {
   const dispatch = useDispatch();
   const { selectedUser } = useSelector((store) => store.auth);
@@ -15,12 +17,10 @@ const useGetAllMessage = () => {
 
     const fetchAllMessage = async () => {
       try {
-        const res = await axios.get(
-          `http://localhost:8000/api/v1/message/all/${userId}`,
-          {
-            withCredentials: true,
-          },
-        );
+        
+        const res = await axios.get(`${API_URL}/message/all/${userId}`, {
+          withCredentials: true,
+        });
         if (!ignore && res.data?.success) {
           dispatch(
             setMessages({

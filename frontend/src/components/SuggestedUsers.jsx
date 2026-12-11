@@ -6,6 +6,8 @@ import axios from "axios";
 import { toast } from "sonner";
 import { syncFollowState } from "@/redux/authSlice";
 
+const API_URL = import.meta.env.VITE_BACKEND_URL;
+
 const SuggestedUsers = () => {
   const { suggestedUsers, user } = useSelector((store) => store.auth);
   const [loadingId, setLoadingId] = useState(null);
@@ -15,8 +17,9 @@ const SuggestedUsers = () => {
     if (!targetUserId || !user?._id || loadingId) return;
     try {
       setLoadingId(targetUserId);
+      
       const res = await axios.post(
-        `http://localhost:8000/api/v1/user/followorunfollow/${targetUserId}`,
+        `${API_URL}/user/followorunfollow/${targetUserId}`,
         {},
         { withCredentials: true },
       );

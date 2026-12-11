@@ -13,7 +13,10 @@ import { setAuthUser } from "@/redux/authSlice";
 import { Badge } from "./ui/badge";
 import { Link } from "react-router-dom";
 
+const API_URL = import.meta.env.VITE_BACKEND_URL;
+
 const Post = ({ post }) => {
+  
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const [followLoading, setFollowLoading] = useState(false);
@@ -62,10 +65,10 @@ const Post = ({ post }) => {
   const likeOrDislikeHandler = async () => {
     try {
       const action = liked ? "dislike" : "like";
-      const res = await axios.get(
-        `http://localhost:8000/api/v1/post/${post._id}/${action}`,
-        { withCredentials: true },
-      );
+
+      const res = await axios.get(`${API_URL}/post/${post._id}/${action}`, {
+        withCredentials: true,
+      });
       if (res.data.success) {
         const updatedLikes = liked ? postLike - 1 : postLike + 1;
         setPostLike(updatedLikes);
@@ -93,7 +96,7 @@ const Post = ({ post }) => {
   const commentHandler = async () => {
     try {
       const res = await axios.post(
-        `http://localhost:8000/api/v1/post/${post?._id}/comment`,
+        `${API_URL}/post/${post?._id}/comment`,
         { text },
         {
           headers: { "Content-Type": "application/json" },
@@ -125,10 +128,9 @@ const Post = ({ post }) => {
 
   const deletePostHandler = async () => {
     try {
-      const res = await axios.delete(
-        `http://localhost:8000/api/v1/post/delete/${post?._id}`,
-        { withCredentials: true },
-      );
+      const res = await axios.delete(`${API_URL}/post/delete/${post?._id}`, {
+        withCredentials: true,
+      });
       if (res.data.success) {
         const updatedPostData = posts.filter(
           (postItem) => postItem?._id !== post?._id,
@@ -149,7 +151,7 @@ const Post = ({ post }) => {
     try {
       setFollowLoading(true);
       const res = await axios.post(
-        `http://localhost:8000/api/v1/user/followorunfollow/${targetUserId}`,
+        `${API_URL}/user/followorunfollow/${targetUserId}`,
         {},
         { withCredentials: true },
       );
@@ -176,10 +178,9 @@ const Post = ({ post }) => {
 
   const bookmarkHandler = async () => {
     try {
-      const res = await axios.get(
-        `http://localhost:8000/api/v1/post/${post?._id}/bookmark`,
-        { withCredentials: true },
-      );
+      const res = await axios.get(`${API_URL}/post/${post?._id}/bookmark`, {
+        withCredentials: true,
+      });
       if (res.data.success && user) {
         const currentBookmarks = Array.isArray(user.bookmarks)
           ? user.bookmarks

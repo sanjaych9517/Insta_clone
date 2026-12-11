@@ -8,7 +8,10 @@ import Messages from "./Messages";
 import { setMessages } from "@/redux/chatSlice";
 import axios from "axios";
 
+const API_URL = import.meta.env.VITE_BACKEND_URL;
+
 const ChatPage = () => {
+  
   const [textMessage, setTextMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -30,8 +33,9 @@ const ChatPage = () => {
     setErrorMsg("");
     try {
       setSending(true);
+
       const res = await axios.post(
-        `http://localhost:8000/api/v1/message/send/${receiverID}`,
+        `${API_URL}/message/send/${receiverID}`,
         { textMessage: trimmed },
         {
           headers: { "Content-Type": "application/json" },

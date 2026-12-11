@@ -21,7 +21,10 @@ import { clearLikeNotifications } from "@/redux/rtnSlice";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 
+ 
+
 const LeftSidebar = () => {
+ const API_URL = import.meta.env.VITE_BACKEND_URL;
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -38,7 +41,8 @@ const LeftSidebar = () => {
 
   const logoutHandler = async () => {
     try {
-      const res = await axios.get("http://localhost:8000/api/v1/user/logout", {
+      const API_URL = import.meta.env.VITE_BACKEND_URL;
+      const res = await axios.get(`${API_URL}/user/logout`, {
         withCredentials: true,
       });
       if (res.data.success) {

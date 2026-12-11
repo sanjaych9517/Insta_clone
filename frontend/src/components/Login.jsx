@@ -9,7 +9,10 @@ import { Loader2 } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { setAuthUser } from "@/redux/authSlice";
 
+const API_URL = import.meta.env.VITE_BACKEND_URL;
+
 const Login = () => {
+  
   const [input, setInput] = useState({
     email: "",
     password: "",
@@ -27,9 +30,9 @@ const Login = () => {
     e.preventDefault();
     try {
       setLoading(true);
-const API_URL = import.meta.env.FRONTEND_CLIENT_URL || "http://localhost:8000";
+
       const res = await axios.post(
-        `${API_URL}/api/v1/user/login`,
+        `${API_URL}/user/login`,
         {
           email: input.email.trim(),
           password: input.password,
