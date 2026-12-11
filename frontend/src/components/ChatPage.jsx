@@ -58,17 +58,14 @@ const ChatPage = () => {
     const usersList = Array.isArray(suggestedUsers) ? suggestedUsers : [];
     const currentUserId = normalizeId(user?._id);
 
-    const normalizedRecentIds = (
-      Array.isArray(recentChatUserIds) ? recentChatUserIds : []
-    )
-      .map(normalizeId)
-      .filter(Boolean);
-
-    const chatIdSet = new Set(normalizedRecentIds);
-
+    // Sirf un users ko recent chat maanein jinke saath actual messages maujood hain
+    const activeChatIdSet = new Set();
     Object.entries(messagesByUser || {}).forEach(([uid, msgs]) => {
       if (Array.isArray(msgs) && msgs.length > 0) {
-        chatIdSet.add(normalizeId(uid));
+        const id = normalizeId(uid);
+        if (id && id !== currentUserId) {
+          activeChatIdSet.add(id);
+        }
       }
     });
 
@@ -80,9 +77,15 @@ const ChatPage = () => {
       }
     });
 
+    const normalizedRecentIds = (
+      Array.isArray(recentChatUserIds) ? recentChatUserIds : []
+    )
+      .map(normalizeId)
+      .filter((id) => id && activeChatIdSet.has(id));
+
     const orderedRecentIds = [
-      ...normalizedRecentIds.filter((id) => chatIdSet.has(id)),
-      ...Array.from(chatIdSet).filter(
+      ...normalizedRecentIds,
+      ...Array.from(activeChatIdSet).filter(
         (id) => !normalizedRecentIds.includes(id),
       ),
     ];
@@ -115,10 +118,13 @@ const ChatPage = () => {
 
     try {
       setFollowLoadingId(targetUserId);
+      const token = localStorage.getItem("token");
+      const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+
       const res = await axios.post(
         `${API_URL}/api/v1/user/followorunfollow/${targetUserId}`,
         {},
-        { withCredentials: true },
+        { withCredentials: true, headers },
       );
 
       if (res.data?.success) {
@@ -145,8 +151,12 @@ const ChatPage = () => {
 
     try {
       setClearingUserId(targetUserId);
+      const token = localStorage.getItem("token");
+      const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+
       await axios.delete(`${API_URL}/api/v1/message/clear/${targetUserId}`, {
         withCredentials: true,
+        headers,
       });
 
       dispatch(clearChat(targetUserId));
@@ -170,12 +180,17 @@ const ChatPage = () => {
     setErrorMsg("");
     try {
       setSending(true);
+      const token = localStorage.getItem("token");
+      const headers = {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      };
 
       const res = await axios.post(
         `${API_URL}/api/v1/message/send/${receiverID}`,
         { textMessage: trimmed },
         {
-          headers: { "Content-Type": "application/json" },
+          headers,
           withCredentials: true,
         },
       );
@@ -224,7 +239,11 @@ const ChatPage = () => {
   }, [dispatch]);
 
   const renderUserRow = (targetUser, options = {}) => {
-    const { showFollowButton = false, showRecentMenu = false } = options;
+    const {
+      showFollowButton = false,
+      showRecentMenu = false,
+      showOnlineStatus = true,
+    } = options;
     const isOnline = onlineUsers?.some(
       (id) => normalizeId(id) === normalizeId(targetUser?._id),
     );
@@ -260,13 +279,15 @@ const ChatPage = () => {
             <span className="font-medium text-sm truncate">
               {targetUser?.username}
             </span>
-            <span
-              className={`text-xs font-semibold ${
-                isOnline ? "text-green-600" : "text-red-500"
-              }`}
-            >
-              {isOnline ? "online" : "offline"}
-            </span>
+            {showOnlineStatus && (
+              <span
+                className={`text-xs font-semibold ${
+                  isOnline ? "text-green-600" : "text-red-500"
+                }`}
+              >
+                {isOnline ? "online" : "offline"}
+              </span>
+            )}
           </div>
         </div>
 
@@ -362,6 +383,7 @@ const ChatPage = () => {
                   renderUserRow(chatUser, {
                     showFollowButton: false,
                     showRecentMenu: true,
+                    showOnlineStatus: true,
                   }),
                 )}
               </div>
@@ -381,6 +403,7 @@ const ChatPage = () => {
                   renderUserRow(sugUser, {
                     showFollowButton: true,
                     showRecentMenu: false,
+                    showOnlineStatus: false,
                   }),
                 )}
               </div>
