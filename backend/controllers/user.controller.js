@@ -6,11 +6,20 @@ import cloudinary from "../utils/cloudinary.js";
 import Post from "../models/post.model.js";
 import { getReceiverSocketId, io } from "../socket/socket.js";
 
+// const isProduction = process.env.NODE_ENV === "production";
+
+// const getCookieOptions = (maxAge) => ({
+//   httpOnly: true,
+//   sameSite: isProduction ? "none" : "strict",
+//   secure: isProduction,
+//   maxAge,
+// });
+
 const isProduction = process.env.NODE_ENV === "production";
 
 const getCookieOptions = (maxAge) => ({
   httpOnly: true,
-  sameSite: isProduction ? "none" : "strict",
+  sameSite: isProduction ? "none" : "lax",
   secure: isProduction,
   maxAge,
 });

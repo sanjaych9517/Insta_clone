@@ -5,14 +5,20 @@ import http from "http";
 const app = express();
 const server = http.createServer(app);
 
+const normalizedClientUrl = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.replace(/\/+$/, "")
+  : "";
+
 const allowedOrigins = [
   "http://localhost:5173",
+  normalizedClientUrl,
+  "https://insta-clone-bice-six.vercel.app",
+  "https://insta-clone-five-iota.vercel.app",
 ].filter(Boolean);
 
 const io = new Server(server, {
   cors: {
-    origin:
-      allowedOrigins.length > 0 ? allowedOrigins : "http://localhost:5173",
+    origin: allowedOrigins,
     methods: ["GET", "POST"],
     credentials: true,
   },

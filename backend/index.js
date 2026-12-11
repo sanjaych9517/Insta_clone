@@ -15,8 +15,17 @@ dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const PORT = process.env.PORT || 8000;
 
+app.set("trust proxy", 1);
+
+const normalizedClientUrl = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.replace(/\/+$/, "")
+  : "";
+
 const allowedOrigins = [
   "http://localhost:5173",
+  normalizedClientUrl,
+  "https://insta-clone-bice-six.vercel.app",
+  "https://insta-clone-five-iota.vercel.app",
 ].filter(Boolean);
 
 // Middlewares
@@ -26,7 +35,8 @@ app.use(urlencoded({ extended: true }));
 
 const corsOptions = {
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
+    const normalizedOrigin = origin ? origin.replace(/\/+$/, "") : "";
+    if (!origin || allowedOrigins.includes(normalizedOrigin)) {
       callback(null, true);
     } else {
       callback(new Error("Not allowed by CORS"));

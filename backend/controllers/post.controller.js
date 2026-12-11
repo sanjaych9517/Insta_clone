@@ -244,6 +244,9 @@ export const addComment = async (req, res) => {
     post.comments.push(comment._id);
     await post.save();
 
+    post.comments.push(comment._id);
+    await post.save();
+
     const postOwnerId = post.author.toString();
     if (postOwnerId !== commentKrneWalaUserKiId) {
       const notification = {
@@ -256,8 +259,8 @@ export const addComment = async (req, res) => {
           profilePicture: comment.author.profilePicture,
         },
         postId,
-        commentText: trimmedText,
-        message: `commented: "${trimmedText}"`,
+        commentText: text.trim(),
+        message: `commented: "${text.trim()}"`,
       };
       const postOwnerSocketId = getReceiverSocketId(postOwnerId);
       if (postOwnerSocketId) {
