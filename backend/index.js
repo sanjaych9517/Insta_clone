@@ -15,9 +15,9 @@ dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const PORT = process.env.PORT || 8000;
 
-const allowedOrigins = [
-  "http://localhost:5173",
-].filter(Boolean);
+const allowedOrigins = ["http://localhost:5173", process.env.CLIENT_URL].filter(
+  Boolean,
+);
 
 // Middlewares
 app.use(express.json());
