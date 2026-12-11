@@ -8,7 +8,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
-import { setPosts } from "@/redux/PostSlice";
+import { setPosts } from "@/redux/postSlice";
 
 const CreatePost = ({ open, setOpen }) => {
   const imageRef = useRef();
@@ -37,12 +37,14 @@ const CreatePost = ({ open, setOpen }) => {
 
     try {
       setLoading(true);
-      const API_URL =
-        import.meta.env.FRONTEND_CLIENT_URL || "http://localhost:8000";
-      const res = await axios.post(`${API_URL}/api/v1/post/addpost`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-        withCredentials: true,
-      });
+      const res = await axios.post(
+        "http://localhost:8000/api/v1/post/addpost",
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          withCredentials: true,
+        },
+      );
       if (res.data.success) {
         dispatch(setPosts([res.data.post, ...(posts || [])]));
         toast.success(res.data.message);

@@ -7,7 +7,6 @@ const server = http.createServer(app);
 
 const allowedOrigins = [
   "http://localhost:5173",
-  process.env.BACEND_CLIENT_URL,
 ].filter(Boolean);
 
 const io = new Server(server, {

@@ -1,4 +1,4 @@
-import { setPosts } from "@/redux/PostSlice";
+import { setPosts } from "@/redux/postSlice";
 import axios from "axios";
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
@@ -8,8 +8,7 @@ const useGetAllPost = () => {
   useEffect(() => {
     const fetchAllPost = async () => {
       try {
-  import.meta.env.FRONTEND_CLIENT_URL || "http://localhost:8000";
-        const res = await axios.get(`${API_URL}/api/v1/post/all`, {
+        const res = await axios.get("http://localhost:8000/api/v1/post/all", {
           withCredentials: true,
         });
         if (res.data.success) {

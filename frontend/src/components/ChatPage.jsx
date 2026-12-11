@@ -30,10 +30,8 @@ const ChatPage = () => {
     setErrorMsg("");
     try {
       setSending(true);
-      const API_URL =
-        import.meta.env.FRONTEND_CLIENT_URL || "http://localhost:8000";
       const res = await axios.post(
-        `${API_URL}/api/v1/message/send/${receiverID}`,
+        `http://localhost:8000/api/v1/message/send/${receiverID}`,
         { textMessage: trimmed },
         {
           headers: { "Content-Type": "application/json" },

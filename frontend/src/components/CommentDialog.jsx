@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import Comment from "./Comment";
 import axios from "axios";
 import { toast } from "sonner";
-import { setPosts, setSelectedPost } from "@/redux/PostSlice";
+import { setPosts, setSelectedPost } from "@/redux/postSlice";
 
 const CommentDialog = ({ open, setOpen }) => {
   const [text, setText] = useState("");
@@ -37,10 +37,8 @@ const CommentDialog = ({ open, setOpen }) => {
 
   const commentHandler = async () => {
     try {
-      const API_URL =
-        import.meta.env.FRONTEND_CLIENT_URL || "http://localhost:8000";
       const res = await axios.post(
-        `${API_URL}/api/v1/post/${selectedPost?._id}/comment`,
+        `http://localhost:8000/api/v1/post/${selectedPost?._id}/comment`,
         { text },
         {
           headers: { "Content-Type": "application/json" },

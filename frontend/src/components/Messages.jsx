@@ -63,7 +63,7 @@ const Messages = ({ selectedUser }) => {
                 className={`flex ${isSender ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`px-3.5 py-2 rounded-2xl max-w-[75%] sm:max-w-xs wrap-break-word text-sm ${
+                  className={`px-3.5 py-2 rounded-2xl max-w-[75%] sm:max-w-xs break-words text-sm ${
                     isSender
                       ? "bg-blue-500 text-white"
                       : "bg-gray-200 text-black"

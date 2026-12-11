@@ -8,7 +8,7 @@ import CommentDialog from "./CommentDialog";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
 import axios from "axios";
-import { setPosts, setSelectedPost } from "@/redux/PostSlice";
+import { setPosts, setSelectedPost } from "@/redux/postSlice";
 import { setAuthUser } from "@/redux/authSlice";
 import { Badge } from "./ui/badge";
 import { Link } from "react-router-dom";
@@ -62,10 +62,8 @@ const Post = ({ post }) => {
   const likeOrDislikeHandler = async () => {
     try {
       const action = liked ? "dislike" : "like";
-      const API_URL =
-        import.meta.env.FRONTEND_CLIENT_URL || "http://localhost:8000";
       const res = await axios.get(
-        `${API_URL}/api/v1/post/${post._id}/${action}`,
+        `http://localhost:8000/api/v1/post/${post._id}/${action}`,
         { withCredentials: true },
       );
       if (res.data.success) {

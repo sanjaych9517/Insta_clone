@@ -15,10 +15,12 @@ const useGetAllMessage = () => {
 
     const fetchAllMessage = async () => {
       try {
-  import.meta.env.FRONTEND_CLIENT_URL || "http://localhost:8000";
-        const res = await axios.get(`${API_URL}/api/v1/message/all/${userId}`, {
-          withCredentials: true,
-        });
+        const res = await axios.get(
+          `http://localhost:8000/api/v1/message/all/${userId}`,
+          {
+            withCredentials: true,
+          },
+        );
         if (!ignore && res.data?.success) {
           dispatch(
             setMessages({
