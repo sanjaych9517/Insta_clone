@@ -27,8 +27,9 @@ const Login = () => {
     e.preventDefault();
     try {
       setLoading(true);
+const API_URL = import.meta.env.FRONTEND_CLIENT_URL || "http://localhost:8000";
       const res = await axios.post(
-        "http://localhost:8000/api/v1/user/login",
+        `${API_URL}/api/v1/user/login`,
         {
           email: input.email.trim(),
           password: input.password,
