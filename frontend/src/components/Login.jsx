@@ -12,7 +12,6 @@ import { setAuthUser } from "@/redux/authSlice";
 const API_URL = import.meta.env.VITE_BACKEND_URL;
 
 const Login = () => {
-  
   const [input, setInput] = useState({
     email: "",
     password: "",
@@ -44,7 +43,13 @@ const Login = () => {
           withCredentials: true,
         },
       );
+     
       if (res.data.success) {
+        if (res.data.token) {
+          localStorage.setItem("token", res.data.token);
+          axios.defaults.headers.common["Authorization"] =
+            `Bearer ${res.data.token}`;
+        }
         dispatch(setAuthUser(res.data.user));
         toast.success(res.data.message);
         setInput({ email: "", password: "" });

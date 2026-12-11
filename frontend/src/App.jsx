@@ -9,6 +9,7 @@ import ChatPage from "./components/ChatPage";
 import { io } from "socket.io-client";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import axios from "axios";
 import { setSocket } from "./redux/socketSlice";
 import { setOnlineUsers, addIncomingMessage } from "./redux/chatSlice";
 import { setLikeNotification } from "./redux/rtnSlice";
@@ -51,12 +52,23 @@ function App() {
   const dispatch = useDispatch();
 
   useEffect(() => {
+    const savedToken = localStorage.getItem("token");
+    if (savedToken) {
+      axios.defaults.headers.common["Authorization"] = `Bearer ${savedToken}`;
+    }
+  }, []);
+
+  useEffect(() => {
     if (user?._id) {
-      const socketio = io("http://localhost:8000", {
+      const backendUrl =
+        import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+
+      const socketio = io(backendUrl, {
         query: {
           userId: user._id,
         },
-        transports: ["websocket"],
+        withCredentials: true,
+        transports: ["websocket", "polling"],
       });
 
       dispatch(setSocket(socketio));
