@@ -140,13 +140,7 @@ export const login = async (req, res) => {
       posts: populatedPost,
     };
 
-    // return res
-    //   .cookie("token", token, getCookieOptions(7 * 24 * 60 * 60 * 1000))
-    //   .json({
-    //     message: `Welcome back ${userData.username}`,
-    //     success: true,
-    //     user: userData,
-    //   });
+   
 
     return res
       .cookie("token", token, getCookieOptions(7 * 24 * 60 * 60 * 1000))

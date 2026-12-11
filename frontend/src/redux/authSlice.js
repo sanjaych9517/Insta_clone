@@ -1,5 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+const normalizeId = (val) => {
+  if (!val) return "";
+  if (typeof val === "object" && val._id) return String(val._id);
+  return String(val);
+};
+
 const authSlice = createSlice({
   name: "auth",
   initialState: {
@@ -27,98 +33,70 @@ const authSlice = createSlice({
       const { type, followerId, targetUserId } = action.payload || {};
       if (!followerId || !targetUserId) return;
 
-      const followerStr = followerId.toString();
-      const targetStr = targetUserId.toString();
+      const followerStr = normalizeId(followerId);
+      const targetStr = normalizeId(targetUserId);
+      const isFollow = type === "follow";
 
-      // Agar current logged-in user hi targetUser hai, to uske followers list ko real-time update karein
-      if (state.user?._id?.toString() === targetStr) {
-        const currentFollowers = Array.isArray(state.user.followers)
-          ? state.user.followers
-          : [];
+      const updateList = (arr) => {
+        const list = Array.isArray(arr) ? arr : [];
+        if (isFollow) {
+          return list.some((item) => normalizeId(item) === followerStr)
+            ? list
+            : [...list, followerStr];
+        }
+        return list.filter((item) => normalizeId(item) !== followerStr);
+      };
+
+      const updateFollowingList = (arr) => {
+        const list = Array.isArray(arr) ? arr : [];
+        if (isFollow) {
+          return list.some((item) => normalizeId(item) === targetStr)
+            ? list
+            : [...list, targetStr];
+        }
+        return list.filter((item) => normalizeId(item) !== targetStr);
+      };
+
+      if (state.user && normalizeId(state.user._id) === targetStr) {
         state.user = {
           ...state.user,
-          followers:
-            type === "follow"
-              ? currentFollowers.some((id) => id?.toString() === followerStr)
-                ? currentFollowers
-                : [...currentFollowers, followerStr]
-              : currentFollowers.filter((id) => id?.toString() !== followerStr),
+          followers: updateList(state.user.followers),
         };
       }
 
-      // Agar current logged-in user hi follower hai, to uske following list ko update karein
-      if (state.user?._id?.toString() === followerStr) {
-        const currentFollowing = Array.isArray(state.user.following)
-          ? state.user.following
-          : [];
+      if (state.user && normalizeId(state.user._id) === followerStr) {
         state.user = {
           ...state.user,
-          following:
-            type === "follow"
-              ? currentFollowing.some((id) => id?.toString() === targetStr)
-                ? currentFollowing
-                : [...currentFollowing, targetStr]
-              : currentFollowing.filter((id) => id?.toString() !== targetStr),
+          following: updateFollowingList(state.user.following),
         };
       }
 
-      // Agar open profile targetUser ki hai, to uske followers count/array ko update karein
-      if (state.userProfile?._id?.toString() === targetStr) {
-        const currentProfileFollowers = Array.isArray(
-          state.userProfile.followers,
-        )
-          ? state.userProfile.followers
-          : [];
+      if (
+        state.userProfile &&
+        normalizeId(state.userProfile._id) === targetStr
+      ) {
         state.userProfile = {
           ...state.userProfile,
-          followers:
-            type === "follow"
-              ? currentProfileFollowers.some(
-                  (id) => id?.toString() === followerStr,
-                )
-                ? currentProfileFollowers
-                : [...currentProfileFollowers, followerStr]
-              : currentProfileFollowers.filter(
-                  (id) => id?.toString() !== followerStr,
-                ),
+          followers: updateList(state.userProfile.followers),
         };
       }
 
-      // Agar open profile follower ki hai, to uske following count/array ko update karein
-      if (state.userProfile?._id?.toString() === followerStr) {
-        const currentProfileFollowing = Array.isArray(
-          state.userProfile.following,
-        )
-          ? state.userProfile.following
-          : [];
+      if (
+        state.userProfile &&
+        normalizeId(state.userProfile._id) === followerStr
+      ) {
         state.userProfile = {
           ...state.userProfile,
-          following:
-            type === "follow"
-              ? currentProfileFollowing.some(
-                  (id) => id?.toString() === targetStr,
-                )
-                ? currentProfileFollowing
-                : [...currentProfileFollowing, targetStr]
-              : currentProfileFollowing.filter(
-                  (id) => id?.toString() !== targetStr,
-                ),
+          following: updateFollowingList(state.userProfile.following),
         };
       }
 
-      // Suggested users list mein targetUser ke followers update karein
       if (Array.isArray(state.suggestedUsers)) {
         state.suggestedUsers = state.suggestedUsers.map((u) => {
-          if (u?._id?.toString() !== targetStr) return u;
-          const uFollowers = Array.isArray(u.followers) ? u.followers : [];
+          if (normalizeId(u?._id) !== targetStr) return u;
           return {
             ...u,
-            followers:
-              type === "follow"
-                ? uFollowers.some((id) => id?.toString() === followerStr)
-                  ? uFollowers
-                  : [...uFollowers, followerStr]
-                : uFollowers.filter((id) => id?.toString() !== followerStr),
+            followers: updateList(u.followers),
           };
         });
       }

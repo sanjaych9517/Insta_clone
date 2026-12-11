@@ -12,7 +12,7 @@ const normalizedClientUrl = process.env.CLIENT_URL
 const allowedOrigins = [
   "http://localhost:5173",
   normalizedClientUrl,
-  "https://insta-clone-steel-tau.vercel.appgit",
+  "https://insta-clone-steel-tau.vercel.app",
 ].filter(Boolean);
 
 const io = new Server(server, {
@@ -24,13 +24,22 @@ const io = new Server(server, {
 });
 
 const userSocketMap = {}; // userId -> socketId
+const disconnectTimeouts = {}; // userId -> timeoutId
 
-export const getReceiverSocketId = (receiverId) => userSocketMap[receiverId];
+export const getReceiverSocketId = (receiverId) => {
+  return userSocketMap[String(receiverId)];
+};
 
 io.on("connection", (socket) => {
-  const userId = socket.handshake.query.userId;
+  const userId = socket.handshake.query.userId
+    ? String(socket.handshake.query.userId)
+    : null;
 
   if (userId) {
+    if (disconnectTimeouts[userId]) {
+      clearTimeout(disconnectTimeouts[userId]);
+      delete disconnectTimeouts[userId];
+    }
     userSocketMap[userId] = socket.id;
     console.log(`User connected : userId = ${userId}, socketId = ${socket.id}`);
   }
@@ -42,9 +51,15 @@ io.on("connection", (socket) => {
       console.log(
         `User disconnected : userId = ${userId}, socketId = ${socket.id}`,
       );
-      delete userSocketMap[userId];
+
+      disconnectTimeouts[userId] = setTimeout(() => {
+        if (userSocketMap[userId] === socket.id) {
+          delete userSocketMap[userId];
+          io.emit("getOnlineUsers", Object.keys(userSocketMap));
+        }
+        delete disconnectTimeouts[userId];
+      }, 1500);
     }
-    io.emit("getOnlineUsers", Object.keys(userSocketMap));
   });
 });
 
