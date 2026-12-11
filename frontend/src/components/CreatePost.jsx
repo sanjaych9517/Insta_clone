@@ -37,14 +37,12 @@ const CreatePost = ({ open, setOpen }) => {
 
     try {
       setLoading(true);
-      const res = await axios.post(
-        "http://localhost:8000/api/v1/post/addpost",
-        formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-          withCredentials: true,
-        },
-      );
+      const API_URL =
+        import.meta.env.FRONTEND_CLIENT_URL || "http://localhost:8000";
+      const res = await axios.post(`${API_URL}/api/v1/post/addpost`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+        withCredentials: true,
+      });
       if (res.data.success) {
         dispatch(setPosts([res.data.post, ...(posts || [])]));
         toast.success(res.data.message);

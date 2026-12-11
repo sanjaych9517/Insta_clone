@@ -13,7 +13,7 @@ const Comment = ({ comment }) => {
           {comment?.author?.username?.slice(0, 2).toUpperCase() || "CN"}
         </AvatarFallback>
       </Avatar>
-      <p className="text-sm break-words">
+      <p className="text-sm wrap-break-word">
         <span className="font-semibold mr-1.5">
           {comment?.author?.username}
         </span>

@@ -62,8 +62,10 @@ const Post = ({ post }) => {
   const likeOrDislikeHandler = async () => {
     try {
       const action = liked ? "dislike" : "like";
+      const API_URL =
+        import.meta.env.FRONTEND_CLIENT_URL || "http://localhost:8000";
       const res = await axios.get(
-        `http://localhost:8000/api/v1/post/${post._id}/${action}`,
+        `${API_URL}/api/v1/post/${post._id}/${action}`,
         { withCredentials: true },
       );
       if (res.data.success) {

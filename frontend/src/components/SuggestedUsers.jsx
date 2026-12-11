@@ -15,8 +15,10 @@ const SuggestedUsers = () => {
     if (!targetUserId || !user?._id || loadingId) return;
     try {
       setLoadingId(targetUserId);
+      const API_URL =
+        import.meta.env.FRONTEND_CLIENT_URL || "http://localhost:8000";
       const res = await axios.post(
-        `http://localhost:8000/api/v1/user/followorunfollow/${targetUserId}`,
+        `${API_URL}/api/v1/user/followorunfollow/${targetUserId}`,
         {},
         { withCredentials: true },
       );

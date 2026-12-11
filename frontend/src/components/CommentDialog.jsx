@@ -37,8 +37,10 @@ const CommentDialog = ({ open, setOpen }) => {
 
   const commentHandler = async () => {
     try {
+      const API_URL =
+        import.meta.env.FRONTEND_CLIENT_URL || "http://localhost:8000";
       const res = await axios.post(
-        `http://localhost:8000/api/v1/post/${selectedPost?._id}/comment`,
+        `${API_URL}/api/v1/post/${selectedPost?._id}/comment`,
         { text },
         {
           headers: { "Content-Type": "application/json" },

@@ -25,8 +25,10 @@ const Signup = () => {
     e.preventDefault();
     try {
       setLoading(true);
+      const API_URL =
+        import.meta.env.FRONTEND_CLIENT_URL || "http://localhost:8000";
       const res = await axios.post(
-        "http://localhost:8000/api/v1/user/register",
+        `${API_URL}/api/v1/user/register`,
         {
           username: input.username.trim(),
           email: input.email.trim(),

@@ -65,8 +65,10 @@ const EditProfile = () => {
 
     try {
       setLoading(true);
+      const API_URL =
+        import.meta.env.FRONTEND_CLIENT_URL || "http://localhost:8000";
       const res = await axios.post(
-        "http://localhost:8000/api/v1/user/profile/edit",
+        `${API_URL}/api/v1/user/profile/edit`,
         formData,
         {
           headers: { "Content-Type": "multipart/form-data" },
@@ -183,7 +185,7 @@ const EditProfile = () => {
             >
               Submit
             </Button>
-          )} 
+          )}
         </div>
       </section>
     </div>

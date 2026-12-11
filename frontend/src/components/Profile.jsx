@@ -15,12 +15,7 @@ import {
 import { Dialog, DialogContent, DialogTrigger } from "./ui/dialog";
 import axios from "axios";
 import { toast } from "sonner";
-import {
-  setAuthUser,
-  setUserProfile,
-  
-} from "@/redux/authSlice";
-
+import { setAuthUser, setUserProfile } from "@/redux/authSlice";
 
 const Profile = () => {
   const params = useParams();
@@ -61,8 +56,10 @@ const Profile = () => {
   // Follow / Unfollow Handler
   const followOrUnfollowHandler = async () => {
     try {
+      const API_URL =
+        import.meta.env.FRONTEND_CLIENT_URL || "http://localhost:8000";
       const res = await axios.post(
-        `http://localhost:8000/api/v1/user/followorunfollow/${userProfile?._id}`,
+        `${API_URL}/api/v1/user/followorunfollow/${userProfile?._id}`,
         {},
         { withCredentials: true },
       );
