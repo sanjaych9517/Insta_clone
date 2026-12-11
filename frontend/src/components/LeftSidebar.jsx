@@ -21,10 +21,8 @@ import { clearLikeNotifications } from "@/redux/rtnSlice";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 
- 
-
 const LeftSidebar = () => {
- const API_URL = import.meta.env.VITE_BACKEND_URL;
+  const API_URL = import.meta.env.VITE_BACKEND_URL;
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -169,7 +167,10 @@ const LeftSidebar = () => {
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {likeNotification.map((notification, idx) => (
               <div
-                key={`${notification.userId}-${notification.postId || notification.type}-${idx}`}
+                key={
+                  notification.notifId ||
+                  `${notification.userId}-${notification.postId || notification.type}-${idx}`
+                }
                 className="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-gray-50"
               >
                 <Avatar className="w-7 h-7">
@@ -179,7 +180,7 @@ const LeftSidebar = () => {
                   />
                   <AvatarFallback>CN</AvatarFallback>
                 </Avatar>
-                <p className="text-xs leading-snug">
+                <p className="text-xs leading-snug wrap-break-word">
                   <span className="font-bold">
                     {notification.userDetails?.username}
                   </span>{" "}
