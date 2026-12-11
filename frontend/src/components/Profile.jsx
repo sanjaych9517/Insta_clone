@@ -278,7 +278,7 @@ const Profile = () => {
                 </div>
 
                 <div className="flex flex-col gap-1.5 max-w-md">
-                  <span className="font-semibold text-sm break-words">
+                  <span className="font-semibold text-sm wrap-break-word">
                     {userProfile?.bio || "bio here..."}
                   </span>
                   <Badge className="w-fit" variant="secondary">
@@ -295,7 +295,7 @@ const Profile = () => {
           {/* Mobile Bio + Username Handle + Action Button */}
           <div className="flex flex-col gap-2.5 md:hidden">
             <div className="flex flex-col gap-1">
-              <span className="font-semibold text-sm leading-snug break-words">
+              <span className="font-semibold text-sm leading-snug wrap-break-word">
                 {userProfile?.bio || "bio here..."}
               </span>
               <Badge className="w-fit mt-0.5" variant="secondary">
