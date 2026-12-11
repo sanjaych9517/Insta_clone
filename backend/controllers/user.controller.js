@@ -159,10 +159,19 @@ export const login = async (req, res) => {
 // *********************************** LOGOUT ************************************
 export const logout = async (_, res) => {
   try {
-    return res.cookie("token", "", getCookieOptions(0)).json({
-      message: "User logged out successfully",
-      success: true,
-    });
+    // return res.cookie("token", "", getCookieOptions(0)).json({
+    //   message: "User logged out successfully",
+    //   success: true,
+    // });
+
+return res
+  .cookie("token", token, getCookieOptions(7 * 24 * 60 * 60 * 1000))
+  .json({
+    message: `Welcome back ${userData.username}`,
+    success: true,
+    token,
+    user: userData,
+  });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
