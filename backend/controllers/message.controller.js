@@ -88,3 +88,38 @@ export const getMessage = async (req, res) => {
     });
   }
 };
+
+// ************************************** CLEAR CHAT ***************************************
+
+export const clearChat = async (req, res) => {
+  try {
+    const currentUserId = req.id;
+    const otherUserId = req.params.id;
+
+    const conversation = await Conversation.findOne({
+      participants: { $all: [currentUserId, otherUserId] },
+    });
+
+    if (conversation) {
+      if (
+        Array.isArray(conversation.messages) &&
+        conversation.messages.length > 0
+      ) {
+        await Message.deleteMany({ _id: { $in: conversation.messages } });
+      }
+      conversation.messages = [];
+      await conversation.save();
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Chat cleared successfully",
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      message: "Internal server error",
+      success: false,
+    });
+  }
+};

@@ -1,29 +1,166 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import { setSelectedUser } from "@/redux/authSlice";
+import { setSelectedUser, syncFollowState } from "@/redux/authSlice";
 import { Button } from "./ui/button";
-import { ArrowLeft, MessageCircle } from "lucide-react";
+import { ArrowLeft, MessageCircle, MoreVertical } from "lucide-react";
 import Messages from "./Messages";
-import { setMessages } from "@/redux/chatSlice";
+import { clearChat, setMessages } from "@/redux/chatSlice";
 import axios from "axios";
+import { toast } from "sonner";
 
 const API_URL = import.meta.env.VITE_BACKEND_URL;
 
+const normalizeId = (val) => {
+  if (!val) return "";
+  if (typeof val === "object" && val._id) return String(val._id);
+  return String(val);
+};
+
 const ChatPage = () => {
-  
   const [textMessage, setTextMessage] = useState("");
   const [sending, setSending] = useState(false);
+  const [followLoadingId, setFollowLoadingId] = useState(null);
+  const [clearingUserId, setClearingUserId] = useState(null);
+  const [openMenuUserId, setOpenMenuUserId] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
+
+  const menuContainerRef = useRef(null);
 
   const { user, suggestedUsers, selectedUser } = useSelector(
     (store) => store.auth,
   );
-  const { onlineUsers, messagesByUser = {} } = useSelector(
-    (store) => store.chat || {},
-  );
+  const {
+    onlineUsers,
+    messagesByUser = {},
+    recentChatUserIds = [],
+  } = useSelector((store) => store.chat || {});
 
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(e.target)
+      ) {
+        setOpenMenuUserId(null);
+      }
+    };
+
+    if (openMenuUserId) {
+      document.addEventListener("mousedown", handleOutsideClick);
+    }
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [openMenuUserId]);
+
+  const { recentChatUsers, suggestedOnlyUsers } = useMemo(() => {
+    const usersList = Array.isArray(suggestedUsers) ? suggestedUsers : [];
+    const currentUserId = normalizeId(user?._id);
+
+    const normalizedRecentIds = (
+      Array.isArray(recentChatUserIds) ? recentChatUserIds : []
+    )
+      .map(normalizeId)
+      .filter(Boolean);
+
+    const chatIdSet = new Set(normalizedRecentIds);
+
+    Object.entries(messagesByUser || {}).forEach(([uid, msgs]) => {
+      if (Array.isArray(msgs) && msgs.length > 0) {
+        chatIdSet.add(normalizeId(uid));
+      }
+    });
+
+    const userMap = new Map();
+    usersList.forEach((u) => {
+      const id = normalizeId(u?._id);
+      if (id && id !== currentUserId) {
+        userMap.set(id, u);
+      }
+    });
+
+    const orderedRecentIds = [
+      ...normalizedRecentIds.filter((id) => chatIdSet.has(id)),
+      ...Array.from(chatIdSet).filter(
+        (id) => !normalizedRecentIds.includes(id),
+      ),
+    ];
+
+    const recent = orderedRecentIds
+      .map((id) => userMap.get(id))
+      .filter(Boolean);
+
+    const recentIdSet = new Set(recent.map((u) => normalizeId(u?._id)));
+    const suggestedOnly = usersList.filter(
+      (u) => !recentIdSet.has(normalizeId(u?._id)),
+    );
+
+    return {
+      recentChatUsers: recent,
+      suggestedOnlyUsers: suggestedOnly,
+    };
+  }, [suggestedUsers, messagesByUser, recentChatUserIds, user?._id]);
+
+  const followToggleHandler = async (e, targetUser) => {
+    e.stopPropagation();
+    const targetUserId = targetUser?._id;
+    if (!targetUserId || !user?._id || followLoadingId) return;
+
+    const isFollowing = Array.isArray(user?.following)
+      ? user.following.some(
+          (id) => normalizeId(id) === normalizeId(targetUserId),
+        )
+      : false;
+
+    try {
+      setFollowLoadingId(targetUserId);
+      const res = await axios.post(
+        `${API_URL}/api/v1/user/followorunfollow/${targetUserId}`,
+        {},
+        { withCredentials: true },
+      );
+
+      if (res.data?.success) {
+        dispatch(
+          syncFollowState({
+            type: res.data.type || (isFollowing ? "unfollow" : "follow"),
+            followerId: user._id,
+            targetUserId,
+          }),
+        );
+        toast.success(res.data.message);
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Action failed");
+    } finally {
+      setFollowLoadingId(null);
+    }
+  };
+
+  const clearChatHandler = async (e, targetUser) => {
+    e.stopPropagation();
+    const targetUserId = targetUser?._id;
+    if (!targetUserId || clearingUserId) return;
+
+    try {
+      setClearingUserId(targetUserId);
+      await axios.delete(`${API_URL}/api/v1/message/clear/${targetUserId}`, {
+        withCredentials: true,
+      });
+
+      dispatch(clearChat(targetUserId));
+      if (normalizeId(selectedUser?._id) === normalizeId(targetUserId)) {
+        dispatch(setSelectedUser(null));
+      }
+      setOpenMenuUserId(null);
+      toast.success("Chat cleared");
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to clear chat");
+    } finally {
+      setClearingUserId(null);
+    }
+  };
 
   const sendMessageHandler = async (e, receiverID) => {
     if (e) e.preventDefault();
@@ -86,6 +223,123 @@ const ChatPage = () => {
     };
   }, [dispatch]);
 
+  const renderUserRow = (targetUser, options = {}) => {
+    const { showFollowButton = false, showRecentMenu = false } = options;
+    const isOnline = onlineUsers?.some(
+      (id) => normalizeId(id) === normalizeId(targetUser?._id),
+    );
+    const isFollowing = Array.isArray(user?.following)
+      ? user.following.some(
+          (id) => normalizeId(id) === normalizeId(targetUser?._id),
+        )
+      : false;
+    const isMenuOpen =
+      normalizeId(openMenuUserId) === normalizeId(targetUser?._id);
+
+    return (
+      <div
+        key={targetUser?._id}
+        onClick={() => {
+          setOpenMenuUserId(null);
+          setErrorMsg("");
+          dispatch(setSelectedUser(targetUser));
+        }}
+        className="flex items-center justify-between gap-2 p-2.5 hover:bg-gray-100 cursor-pointer rounded-lg relative"
+      >
+        <div className="flex gap-3 items-center min-w-0">
+          <Avatar>
+            <AvatarImage
+              src={targetUser?.profilePicture || undefined}
+              alt={targetUser?.username || "user"}
+            />
+            <AvatarFallback>
+              {targetUser?.username?.slice(0, 2).toUpperCase() || "CN"}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex flex-col min-w-0">
+            <span className="font-medium text-sm truncate">
+              {targetUser?.username}
+            </span>
+            <span
+              className={`text-xs font-semibold ${
+                isOnline ? "text-green-600" : "text-red-500"
+              }`}
+            >
+              {isOnline ? "online" : "offline"}
+            </span>
+          </div>
+        </div>
+
+        {showFollowButton && (
+          <button
+            type="button"
+            disabled={followLoadingId === targetUser?._id}
+            onClick={(e) => followToggleHandler(e, targetUser)}
+            className={`text-xs font-bold cursor-pointer shrink-0 px-2 py-1 ${
+              isFollowing
+                ? "text-gray-600 hover:text-black"
+                : "text-[#3BADF8] hover:text-[#2b8bc9]"
+            }`}
+          >
+            {isFollowing ? "Following" : "Follow"}
+          </button>
+        )}
+
+        {showRecentMenu && (
+          <div
+            ref={isMenuOpen ? menuContainerRef : null}
+            onClick={(e) => e.stopPropagation()}
+            className="relative shrink-0"
+          >
+            <button
+              type="button"
+              aria-label="Chat options"
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpenMenuUserId((prev) =>
+                  normalizeId(prev) === normalizeId(targetUser?._id)
+                    ? null
+                    : targetUser?._id,
+                );
+              }}
+              className="p-1.5 rounded-full hover:bg-gray-200 cursor-pointer text-gray-600"
+            >
+              <MoreVertical className="w-4 h-4" />
+            </button>
+
+            {isMenuOpen && (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="absolute right-0 mt-1 w-36 bg-white border border-gray-200 rounded-xl shadow-lg z-50 overflow-hidden py-1"
+              >
+                <button
+                  type="button"
+                  disabled={clearingUserId === targetUser?._id}
+                  onClick={(e) => clearChatHandler(e, targetUser)}
+                  className="w-full text-left px-3 py-2 text-xs font-semibold text-red-600 hover:bg-gray-100 cursor-pointer"
+                >
+                  {clearingUserId === targetUser?._id
+                    ? "Clearing..."
+                    : "Clear chat"}
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setOpenMenuUserId(null);
+                  }}
+                  className="w-full text-left px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-100 cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="flex h-[calc(100vh-4rem)] md:h-screen bg-white">
       {/* Users List */}
@@ -96,42 +350,44 @@ const ChatPage = () => {
       >
         <h1 className="font-bold mb-3 px-4 text-lg">{user?.username}</h1>
         <hr className="mb-3 border-gray-200" />
-        <div className="overflow-y-auto h-[calc(100%-4rem)] px-2 space-y-1">
-          {suggestedUsers?.map((suggestedUser) => {
-            const isOnline = onlineUsers?.includes(suggestedUser?._id);
-            return (
-              <div
-                key={suggestedUser?._id}
-                onClick={() => {
-                  setErrorMsg("");
-                  dispatch(setSelectedUser(suggestedUser));
-                }}
-                className="flex gap-3 items-center p-2.5 hover:bg-gray-100 cursor-pointer rounded-lg"
-              >
-                <Avatar>
-                  <AvatarImage
-                    src={suggestedUser?.profilePicture || undefined}
-                    alt={suggestedUser?.username || "user"}
-                  />
-                  <AvatarFallback>
-                    {suggestedUser?.username?.slice(0, 2).toUpperCase() || "CN"}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex flex-col min-w-0">
-                  <span className="font-medium text-sm truncate">
-                    {suggestedUser?.username}
-                  </span>
-                  <span
-                    className={`text-xs font-semibold ${
-                      isOnline ? "text-green-600" : "text-red-500"
-                    }`}
-                  >
-                    {isOnline ? "online" : "offline"}
-                  </span>
-                </div>
+        <div className="overflow-y-auto h-[calc(100%-4rem)] px-2 space-y-4">
+          {/* Recent Chat Section */}
+          <div>
+            <h2 className="px-2.5 mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
+              Recent Chat
+            </h2>
+            {recentChatUsers.length > 0 ? (
+              <div className="space-y-1">
+                {recentChatUsers.map((chatUser) =>
+                  renderUserRow(chatUser, {
+                    showFollowButton: false,
+                    showRecentMenu: true,
+                  }),
+                )}
               </div>
-            );
-          })}
+            ) : (
+              <p className="px-2.5 text-xs text-gray-400">No recent chats</p>
+            )}
+          </div>
+
+          {/* Suggested User Section */}
+          <div>
+            <h2 className="px-2.5 mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
+              Suggested User
+            </h2>
+            {suggestedOnlyUsers.length > 0 ? (
+              <div className="space-y-1">
+                {suggestedOnlyUsers.map((sugUser) =>
+                  renderUserRow(sugUser, {
+                    showFollowButton: true,
+                    showRecentMenu: false,
+                  }),
+                )}
+              </div>
+            ) : (
+              <p className="px-2.5 text-xs text-gray-400">No suggested users</p>
+            )}
+          </div>
         </div>
       </section>
 
