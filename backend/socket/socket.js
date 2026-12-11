@@ -12,8 +12,7 @@ const normalizedClientUrl = process.env.CLIENT_URL
 const allowedOrigins = [
   "http://localhost:5173",
   normalizedClientUrl,
-  "https://insta-clone-bice-six.vercel.app",
-  "https://insta-clone-five-iota.vercel.app",
+  "https://insta-clone-steel-tau.vercel.appgit",
 ].filter(Boolean);
 
 const io = new Server(server, {
