@@ -228,8 +228,10 @@ export const addComment = async (req, res) => {
       });
     }
 
+    const trimmedText = text.trim();
+
     const comment = await Comment.create({
-      text: text.trim(),
+      text: trimmedText,
       author: commentKrneWalaUserKiId,
       post: postId,
     });
@@ -241,6 +243,27 @@ export const addComment = async (req, res) => {
 
     post.comments.push(comment._id);
     await post.save();
+
+    const postOwnerId = post.author.toString();
+    if (postOwnerId !== commentKrneWalaUserKiId) {
+      const notification = {
+        type: "comment",
+        commentId: comment._id.toString(),
+        userId: commentKrneWalaUserKiId,
+        userDetails: {
+          _id: comment.author._id,
+          username: comment.author.username,
+          profilePicture: comment.author.profilePicture,
+        },
+        postId,
+        commentText: trimmedText,
+        message: `commented: "${trimmedText}"`,
+      };
+      const postOwnerSocketId = getReceiverSocketId(postOwnerId);
+      if (postOwnerSocketId) {
+        io.to(postOwnerSocketId).emit("notification", notification);
+      }
+    }
 
     return res.status(201).json({
       message: "comment added",
