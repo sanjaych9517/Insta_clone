@@ -2,11 +2,15 @@ import jwt from "jsonwebtoken";
 
 const isAuthenticated = async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
-    const bearerToken =
-      authHeader && authHeader.startsWith("Bearer ")
-        ? authHeader.split(" ")[1]
-        : null;
+    const authHeader = req.headers?.authorization;
+    let bearerToken = null;
+
+    if (typeof authHeader === "string" && authHeader.startsWith("Bearer ")) {
+      const extracted = authHeader.slice(7).trim();
+      if (extracted) {
+        bearerToken = extracted;
+      }
+    }
 
     const token = req.cookies?.token || bearerToken;
 
@@ -17,16 +21,16 @@ const isAuthenticated = async (req, res, next) => {
       });
     }
 
-    const decode = await jwt.verify(token, process.env.SECRET_KEY);
-    if (!decode) {
+    const decode = jwt.verify(token, process.env.SECRET_KEY);
+    if (!decode || !decode.userId) {
       return res.status(401).json({
-        message: "Invalid",
+        message: "Invalid token",
         success: false,
       });
     }
 
     req.id = decode.userId;
-    next();
+    return next();
   } catch (error) {
     console.log(error);
     return res.status(401).json({

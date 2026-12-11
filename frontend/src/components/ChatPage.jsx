@@ -58,14 +58,17 @@ const ChatPage = () => {
     const usersList = Array.isArray(suggestedUsers) ? suggestedUsers : [];
     const currentUserId = normalizeId(user?._id);
 
-    // Sirf un users ko recent chat maanein jinke saath actual messages maujood hain
-    const activeChatIdSet = new Set();
+    const normalizedRecentIds = (
+      Array.isArray(recentChatUserIds) ? recentChatUserIds : []
+    )
+      .map(normalizeId)
+      .filter(Boolean);
+
+    const chatIdSet = new Set(normalizedRecentIds);
+
     Object.entries(messagesByUser || {}).forEach(([uid, msgs]) => {
       if (Array.isArray(msgs) && msgs.length > 0) {
-        const id = normalizeId(uid);
-        if (id && id !== currentUserId) {
-          activeChatIdSet.add(id);
-        }
+        chatIdSet.add(normalizeId(uid));
       }
     });
 
@@ -77,15 +80,9 @@ const ChatPage = () => {
       }
     });
 
-    const normalizedRecentIds = (
-      Array.isArray(recentChatUserIds) ? recentChatUserIds : []
-    )
-      .map(normalizeId)
-      .filter((id) => id && activeChatIdSet.has(id));
-
     const orderedRecentIds = [
-      ...normalizedRecentIds,
-      ...Array.from(activeChatIdSet).filter(
+      ...normalizedRecentIds.filter((id) => chatIdSet.has(id)),
+      ...Array.from(chatIdSet).filter(
         (id) => !normalizedRecentIds.includes(id),
       ),
     ];
