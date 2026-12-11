@@ -41,7 +41,7 @@ const CreatePost = ({ open, setOpen }) => {
     try {
       setLoading(true);
 
-      const res = await axios.post(`${API_URL}/post/addpost`, formData, {
+      const res = await axios.post(`${API_URL}/api/v1/post/addpost`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
         withCredentials: true,
       });

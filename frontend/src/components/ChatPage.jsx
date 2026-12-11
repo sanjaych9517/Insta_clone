@@ -35,7 +35,7 @@ const ChatPage = () => {
       setSending(true);
 
       const res = await axios.post(
-        `${API_URL}/message/send/${receiverID}`,
+        `${API_URL}/api/v1/message/send/${receiverID}`,
         { textMessage: trimmed },
         {
           headers: { "Content-Type": "application/json" },

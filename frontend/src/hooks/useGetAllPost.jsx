@@ -11,7 +11,7 @@ const useGetAllPost = () => {
     const fetchAllPost = async () => {
       try {
 
-        const res = await axios.get(`${API_URL}/post/all`, {
+        const res = await axios.get(`${API_URL}/api/v1/post/all`, {
           withCredentials: true,
         });
         if (res.data.success) {

@@ -69,10 +69,14 @@ const EditProfile = () => {
     try {
       setLoading(true);
 
-      const res = await axios.post(`${API_URL}/user/profile/edit`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-        withCredentials: true,
-      });
+      const res = await axios.post(
+        `${API_URL}/api/v1/user/profile/edit`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          withCredentials: true,
+        },
+      );
 
       if (res.data?.success) {
         const updatedUser = res.data.user ?? {};

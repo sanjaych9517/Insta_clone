@@ -29,7 +29,7 @@ const Signup = () => {
       setLoading(true);
       
       const res = await axios.post(
-        `${API_URL}/user/register`,
+        `${API_URL}/api/v1/user/register`,
         {
           username: input.username.trim(),
           email: input.email.trim(),

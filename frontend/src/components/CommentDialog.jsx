@@ -41,7 +41,7 @@ const CommentDialog = ({ open, setOpen }) => {
   const commentHandler = async () => {
     try {
       const res = await axios.post(
-        `${API_URL}/post/${selectedPost?._id}/comment`,
+        `${API_URL}/api/v1/post/${selectedPost?._id}/comment`,
         { text },
         {
           headers: { "Content-Type": "application/json" },

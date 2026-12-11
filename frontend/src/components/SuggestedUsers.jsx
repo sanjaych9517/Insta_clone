@@ -19,7 +19,7 @@ const SuggestedUsers = () => {
       setLoadingId(targetUserId);
       
       const res = await axios.post(
-        `${API_URL}/user/followorunfollow/${targetUserId}`,
+        `${API_URL}/api/v1/user/followorunfollow/${targetUserId}`,
         {},
         { withCredentials: true },
       );

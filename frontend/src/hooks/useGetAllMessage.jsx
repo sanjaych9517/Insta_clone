@@ -18,7 +18,7 @@ const useGetAllMessage = () => {
     const fetchAllMessage = async () => {
       try {
         
-        const res = await axios.get(`${API_URL}/message/all/${userId}`, {
+        const res = await axios.get(`${API_URL}/api/v1/message/all/${userId}`, {
           withCredentials: true,
         });
         if (!ignore && res.data?.success) {

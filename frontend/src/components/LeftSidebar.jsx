@@ -42,7 +42,7 @@ const LeftSidebar = () => {
   const logoutHandler = async () => {
     try {
       const API_URL = import.meta.env.VITE_BACKEND_URL;
-      const res = await axios.get(`${API_URL}/user/logout`, {
+      const res = await axios.get(`${API_URL}/api/v1/user/logout`, {
         withCredentials: true,
       });
       if (res.data.success) {

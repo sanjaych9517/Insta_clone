@@ -62,7 +62,7 @@ const Profile = () => {
   // Logout Handler
   const logoutHandler = async () => {
     try {
-      const res = await axios.get(`${API_URL}/user/logout`, {
+      const res = await axios.get(`${API_URL}/api/v1/user/logout`, {
         withCredentials: true,
       });
       if (res.data.success) {
@@ -82,7 +82,7 @@ const Profile = () => {
     if (!userProfile?._id) return;
     try {
       const res = await axios.post(
-        `${API_URL}/user/followorunfollow/${userProfile._id}`,
+        `${API_URL}/api/v1/user/followorunfollow/${userProfile._id}`,
         {},
         { withCredentials: true },
       );

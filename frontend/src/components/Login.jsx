@@ -32,7 +32,7 @@ const Login = () => {
       setLoading(true);
 
       const res = await axios.post(
-        `${API_URL}/user/login`,
+        `${API_URL}/api/v1/user/login`,
         {
           email: input.email.trim(),
           password: input.password,

@@ -66,9 +66,12 @@ const Post = ({ post }) => {
     try {
       const action = liked ? "dislike" : "like";
 
-      const res = await axios.get(`${API_URL}/post/${post._id}/${action}`, {
-        withCredentials: true,
-      });
+      const res = await axios.get(
+        `${API_URL}/api/v1/post/${post._id}/${action}`,
+        {
+          withCredentials: true,
+        },
+      );
       if (res.data.success) {
         const updatedLikes = liked ? postLike - 1 : postLike + 1;
         setPostLike(updatedLikes);
@@ -96,7 +99,7 @@ const Post = ({ post }) => {
   const commentHandler = async () => {
     try {
       const res = await axios.post(
-        `${API_URL}/post/${post?._id}/comment`,
+        `${API_URL}/api/v1/post/${post?._id}/comment`,
         { text },
         {
           headers: { "Content-Type": "application/json" },
@@ -128,9 +131,12 @@ const Post = ({ post }) => {
 
   const deletePostHandler = async () => {
     try {
-      const res = await axios.delete(`${API_URL}/post/delete/${post?._id}`, {
-        withCredentials: true,
-      });
+      const res = await axios.delete(
+        `${API_URL}/api/v1/post/delete/${post?._id}`,
+        {
+          withCredentials: true,
+        },
+      );
       if (res.data.success) {
         const updatedPostData = posts.filter(
           (postItem) => postItem?._id !== post?._id,
@@ -151,7 +157,7 @@ const Post = ({ post }) => {
     try {
       setFollowLoading(true);
       const res = await axios.post(
-        `${API_URL}/user/followorunfollow/${targetUserId}`,
+        `${API_URL}/api/v1/user/followorunfollow/${targetUserId}`,
         {},
         { withCredentials: true },
       );
@@ -178,9 +184,12 @@ const Post = ({ post }) => {
 
   const bookmarkHandler = async () => {
     try {
-      const res = await axios.get(`${API_URL}/post/${post?._id}/bookmark`, {
-        withCredentials: true,
-      });
+      const res = await axios.get(
+        `${API_URL}/api/v1/post/${post?._id}/bookmark`,
+        {
+          withCredentials: true,
+        },
+      );
       if (res.data.success && user) {
         const currentBookmarks = Array.isArray(user.bookmarks)
           ? user.bookmarks
